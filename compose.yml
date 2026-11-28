@@ -1,0 +1,33 @@
+# Root compose for the curl_cffi SearXNG fork.
+# Run from this directory so Compose does not walk up to the parent stack:
+#   docker compose up -d
+#
+# Baseline image:
+#   SEARXNG_IMAGE=searxng-curlcffi:legacytest docker compose up -d
+#
+# After a local rebuild:
+#   docker compose up -d
+name: searxng-fork
+
+services:
+  core:
+    image: ${SEARXNG_IMAGE:-searxng-curlcffi:latest}
+    container_name: ${SEARXNG_CONTAINER_NAME:-searxng-fork}
+    pull_policy: never
+    restart: unless-stopped
+    ports:
+      - "${SEARXNG_BIND_IP:-127.0.0.1}:${SEARXNG_PORT:-8888}:8080"
+    environment:
+      FORCE_OWNERSHIP: "false"
+    volumes:
+      - ${SEARXNG_CONFIG_DIR:-./local/searxng}:/etc/searxng:rw
+      - searxng-cache:/var/cache/searxng
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/healthz | grep -q OK"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+volumes:
+  searxng-cache:

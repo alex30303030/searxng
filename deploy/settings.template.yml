@@ -1,0 +1,37 @@
+# Tracked template. Copy to local/searxng/settings.yml and set a unique
+# server.secret_key by replacing the placeholder on the secret_key line.
+use_default_settings: true
+
+general:
+  instance_name: "SearXNG (curl_cffi)"
+
+server:
+  secret_key: CHANGE_ME
+  image_proxy: true
+  limiter: false
+  public_instance: false
+
+search:
+  formats:
+    - html
+    - json
+
+outgoing:
+  # Bare "chrome" tracks curl_cffi's current default. Pin a version after A/B
+  # testing if reproducibility matters, e.g. chrome152 on curl_cffi 0.17.0.
+  impersonate: chrome
+  # Sticky proxies only. Never commit credentials.
+  # proxies:
+  #   all://:
+  #     - http://USER:PASSWORD@HOST:PORT
+
+# Upstream disables these three by default. The README records all three
+# returning results on the prior working deployment, so enable them for the
+# aggregate query. They can still be tested with !go / !bi / !yh.
+engines:
+  - name: google
+    disabled: false
+  - name: bing
+    disabled: false
+  - name: yahoo
+    disabled: false
