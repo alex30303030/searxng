@@ -65,6 +65,10 @@ Four things worth knowing before touching this code:
 
 `http2`, `limits` and `retries` are accepted but ignored when impersonating: the
 browser profile dictates ALPN, and `FRESH_CONNECT` disables pooling by design.
+The impersonate transport does not forward `retries`, so transport-level retries
+are inert — but `Network.call_client()` above the transport does retry
+`httpx.RequestError` (including timeouts). `outgoing.retries` was 0/unset and no
+retry was relied upon.
 
 ### Configuration
 
