@@ -37,6 +37,10 @@ time_range_support = True
 time_range_dict = {'day': 'd', 'week': 'w', 'month': 'm'}
 safesearch_dict = {0: 'p', 1: 'i', 2: 'r'}
 
+soft_max_redirects = 5
+# Yahoo's geo/consent chain is 3 hops (D1: "3 redirects, maximum: 1"); 5 gives headroom.
+# Settings-tunable via `engines: - name: yahoo` name-merge (load_engine setattr).
+
 region2domain = {
     "CO": "co.search.yahoo.com",  # Colombia
     "TH": "th.search.yahoo.com",  # Thailand
@@ -198,7 +202,7 @@ def request(query, params):
     # empty 302 body and silently returns zero results.
     params['allow_redirects'] = True
     # the geo-redirect is expected, so don't count it as an engine error
-    params['soft_max_redirects'] = 1
+    params['soft_max_redirects'] = soft_max_redirects
 
 
 def parse_url(url_string):

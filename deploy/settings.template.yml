@@ -20,18 +20,38 @@ outgoing:
   # Bare "chrome" tracks curl_cffi's current default. Pin a version after A/B
   # testing if reproducibility matters, e.g. chrome152 on curl_cffi 0.17.0.
   impersonate: chrome
+  # NOTE: pool_connections / pool_maxsize are inert under `impersonate:`; they
+  # only feed stock httpx. The curl_cffi transport keeps its built-in 10-handle
+  # pool. `request_timeout` is live; do not tune the dead knobs expecting more
+  # outbound concurrency.
   # Sticky proxies only. Never commit credentials.
   # proxies:
   #   all://:
   #     - http://USER:PASSWORD@HOST:PORT
 
-# Upstream disables these three by default. The README records all three
-# returning results on the prior working deployment, so enable them for the
-# aggregate query. They can still be tested with !go / !bi / !yh.
+# bing + yahoo were re-enabled for the aggregate query (also !bi / !yh).
+# S1 (Phase 4): brave/google/startpage/wikidata fail permanently on this
+# deployment (HTTP 429 / HTTP 403 / Anubis / HTTP 403); keep them disabled.
+# All are EXTERNALLY blocked on this host (IP/edge) — not fork bugs. Re-enable
+# only with a sticky outgoing proxy (S7); without one they fail permanently.
+# Google result path: google + google cse (+ google cse images) disabled —
+# google.com/cse.google.com edge IP-blocked (429, §4.14). The googleapis
+# JSON-API alternative is not implemented in this fork.
 engines:
   - name: google
-    disabled: false
+    disabled: true
   - name: bing
     disabled: false
   - name: yahoo
     disabled: false
+  - name: brave
+    disabled: true
+  - name: startpage
+    disabled: true
+  - name: wikidata
+    disabled: true
+  - name: google cse
+    disabled: true   # 50/50 external 429 "unusual traffic" (§4.14 D1). google.com/cse.google.com edge is IP-blocked.
+                     # No settings-level key exists in this fork: CX hard-coded (google_cse.py:43); googleapis JSON API not implemented. Restore only via S7 or §4b.2.1.
+  - name: google cse images
+    disabled: true   # hygiene: same hard-coded CX, same cse.google.com edge; stock-enabled and blocked-by-construction (never fires on the 50 general queries)
