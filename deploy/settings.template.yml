@@ -20,6 +20,15 @@ outgoing:
   # Bare "chrome" tracks curl_cffi's current default. Pin a version after A/B
   # testing if reproducibility matters, e.g. chrome152 on curl_cffi 0.17.0.
   impersonate: chrome
+  # Per-engine default timeout and the overall per-search wall-clock budget
+  # (searx/search/__init__.py: default_timeout = max engine.timeout,
+  # actual_timeout = min(default_timeout, max_request_timeout)).  The stock 3.0
+  # was too tight for Bing/Yahoo latency plus queueing on the curl_cffi 10-handle
+  # pool; a single timeout suspends the engine (ban_time_on_fail=5s) and cascades
+  # across later windows.  6.0 keeps the budget under the 8s p95 bar; 10.0 is a
+  # safety cap only (it does not raise the budget above request_timeout here).
+  request_timeout: 6.0
+  max_request_timeout: 10.0
   # NOTE: pool_connections / pool_maxsize are inert under `impersonate:`; they
   # only feed stock httpx. The curl_cffi transport keeps its built-in 10-handle
   # pool. `request_timeout` is live; do not tune the dead knobs expecting more
