@@ -64,3 +64,15 @@ engines:
                      # No settings-level key exists in this fork: CX hard-coded (google_cse.py:43); googleapis JSON API not implemented. Restore only via S7 or §4b.2.1.
   - name: google cse images
     disabled: true   # hygiene: same hard-coded CX, same cse.google.com edge; stock-enabled and blocked-by-construction (never fires on the 50 general queries)
+
+  - name: mwmbl
+    disabled: false
+
+  - name: wikipedia search
+    engine: mediawiki
+    shortcut: wps
+    categories: [general]
+    base_url: https://en.wikipedia.org/
+    search_type: text
+    language: en
+    disabled: false
